@@ -68,7 +68,7 @@ namespace Ryujinx.Horizon.Sdk.Sf.Cmif
             // Some games (SSBU...) use invalid network commands, which spams the log for no reason
             if (commandResult.IsFailure() && commandResult.Module() != (int)LdnResult.ModuleId)
             {
-                Logger.Warning?.Print(LogClass.KernelIpc, $"{commandHandler.MethodName} returned error {commandResult.ToPrintableResult()}");
+                Logger.Warning?.Print(LogClass.KernelIpc, $"{objectName}.{commandHandler.MethodName} returned error {commandResult.ToPrintableResult()}");
             }
 
             if (((CmifResult)commandResult).RequestContextChanged())
