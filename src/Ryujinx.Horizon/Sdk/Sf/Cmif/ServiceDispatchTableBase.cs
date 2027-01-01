@@ -1,6 +1,7 @@
 using Ryujinx.Common.Logging;
 using Ryujinx.Horizon.Common;
 using Ryujinx.Horizon.Results;
+using Ryujinx.Horizon.Sdk.Friends;
 using Ryujinx.Horizon.Sdk.Ldn;
 using Ryujinx.Horizon.Sdk.Sf.Hipc;
 using System;
@@ -65,8 +66,11 @@ namespace Ryujinx.Horizon.Sdk.Sf.Cmif
 
             Result commandResult = commandHandler.Invoke(ref outHeader, ref context, inMessageRawData);
 
-            // Some games (SSBU...) use invalid network commands, which spams the log for no reason
-            if (commandResult.IsFailure() && commandResult.Module() != (int)LdnResult.ModuleId)
+            // Some games spam service calls constantly after failing without any reasonable delay, which impacts log readability and potentially also performance, so we ignore those for now.
+            // LdnResult is skipped because of SSBU
+            // FriendResult is skipped because of Diablo 3 (spams NotificationService.Pop while there's no notifications)
+            // TODO: find a better way to handle annoying logs that doesn't skip logging potentially useful logs.
+            if (commandResult.IsFailure() && commandResult.Module() is not ((int)LdnResult.ModuleId or (int)FriendResult.ModuleId))
             {
                 Logger.Warning?.Print(LogClass.KernelIpc, $"{objectName}.{commandHandler.MethodName} returned error {commandResult.ToPrintableResult()}");
             }
